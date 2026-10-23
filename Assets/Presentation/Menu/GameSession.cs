@@ -36,6 +36,8 @@ public static class GameSession
     public static string BrainB = "";
     public static string OpponentBrain = "";
     public static string SeedBrainFile = "";
+    // Empty: random weights.
+    public static string CurriculumSeedFile = "";
     public static string RunnerBrainFile = "";
     // Empty: every brain.
     public static string ExamBrainFile = "";
@@ -100,6 +102,7 @@ public static class GameSession
             curriculum.Seed = Seed;
             curriculum.SimulationSpeed = SimulationSpeed;
             curriculum.CircuitChangeEvery = Mathf.Max(1, CircuitChangeEvery);
+            curriculum.SeedBrainFile = CurriculumSeedFile;
             if (Mode == GameMode.Exam)
             {
                 curriculum.ExamFiles = ExamBrainFile == "" ? new List<string>() : new List<string> { ExamBrainFile };

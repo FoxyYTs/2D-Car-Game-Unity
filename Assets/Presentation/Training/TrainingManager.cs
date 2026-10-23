@@ -23,10 +23,12 @@ public class TrainingManager : MonoBehaviour, IHudSource, IFitnessHistory
         // No checkpoints: drive through as many cells of the map as possible without crashing.
         Exploration,
         // Catch a runner driven by a trained brain along random points.
-        Chase
+        Chase,
+        // Ram a rival that hunts the agent back, without crashing (curriculum only).
+        Duel
     }
 
-    private static readonly Color RUNNER_COLOR = new(1f, 0.55f, 0.15f);
+    public static readonly Color RUNNER_COLOR = new(1f, 0.55f, 0.15f);
 
     [Header("Scene")]
     [Tooltip("Inactive car that every agent is cloned from; its pose is the starting line.")]
@@ -205,25 +207,26 @@ public class TrainingManager : MonoBehaviour, IHudSource, IFitnessHistory
         _ => new CheckpointTask(Circuit)
     };
 
-    // Behind the runner if there is room; otherwise beside or ahead of it.
-    private Vector3 ChaserStart()
+    private Vector3 ChaserStart() => BehindIfFree(AgentTemplate.transform, ChaseStartDistance, Circuit);
+
+    // Behind start if there is room; otherwise beside or ahead of it.
+    public static Vector3 BehindIfFree(Transform start, float distance, CheckpointCircuit circuit)
     {
-        var start = AgentTemplate.transform;
         var obstacles = new ContactFilter2D { useTriggers = false };
-        obstacles.SetLayerMask(Circuit.ObstacleMask);
+        obstacles.SetLayerMask(circuit.ObstacleMask);
         var hits = new Collider2D[1];
 
         foreach (var direction in new[] { -start.up, -start.right, start.right, start.up })
         {
-            var position = start.position + direction * ChaseStartDistance;
-            bool insideArena = position.x > Circuit.ArenaMin.x && position.x < Circuit.ArenaMax.x &&
-                               position.y > Circuit.ArenaMin.y && position.y < Circuit.ArenaMax.y;
+            var position = start.position + direction * distance;
+            bool insideArena = position.x > circuit.ArenaMin.x && position.x < circuit.ArenaMax.x &&
+                               position.y > circuit.ArenaMin.y && position.y < circuit.ArenaMax.y;
             if (insideArena && Physics2D.OverlapCircle(position, 1, obstacles, hits) == 0)
                 return position;
         }
 
-        Debug.LogWarning("No free spot around the starting line for the chasers: they start behind it anyway.");
-        return start.position - start.up * ChaseStartDistance;
+        Debug.LogWarning("No free spot around the starting line for the chase: it starts behind it anyway.");
+        return start.position - start.up * distance;
     }
 
     private CarAgent SpawnRunner(int index)

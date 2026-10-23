@@ -35,6 +35,8 @@ public static class BrainLibrary
         {
             nameof(TrainingManager.CourseKind.Ring) => "anillo",
             nameof(TrainingManager.CourseKind.RandomPoints) => "puntos",
+            nameof(TrainingManager.CourseKind.Chase) => "persec.",
+            nameof(TrainingManager.CourseKind.Duel) => "duelo",
             _ => "explor."
         };
     }

@@ -18,7 +18,7 @@ public class MainMenu : MonoBehaviour
         (GameMode.TrainCheckpoints, "Entrenar: circuito", "La población aprende a seguir checkpoints alrededor de la montaña."),
         (GameMode.TrainRandomPoints, "Entrenar: puntos al azar", "Los checkpoints aparecen en cualquier lugar del mapa: aprende a moverse libremente."),
         (GameMode.TrainExploration, "Entrenar: exploración", "Gana puntos por recorrer zonas nuevas del mapa sin chocar; su objetivo es la celda sin visitar más cercana."),
-        (GameMode.TrainCurriculum, "Entrenar: currículo", "Anillo, puntos al azar y exploración en cada generación; se guarda el que mejor valida."),
+        (GameMode.TrainCurriculum, "Entrenar: currículo", "Anillo, puntos al azar, exploración, persecución y duelo en cada generación; se guarda el que mejor valida."),
         (GameMode.TrainChase, "Entrenar: persecución", "Un carro naranja huye por puntos al azar y la población aprende a embestirlo."),
         (GameMode.Exam, "Examinar cerebros", "Pasa cerebros guardados por la batería fija de validación y muestra su boletín."),
         (GameMode.TrainVersus, "Entrenar: versus", "Los cerebros se enfrentan por parejas para aprender a embestir.")
@@ -152,17 +152,21 @@ public class MainMenu : MonoBehaviour
                 var courses = new IntegerField("Cambiar de recorridos cada (gens)") { value = Math.Max(1, GameSession.CircuitChangeEvery) };
                 courses.RegisterValueChangedCallback(change => GameSession.CircuitChangeEvery = Math.Max(1, change.newValue));
                 options.Add(courses);
-                Note("Cada generación tiene 3 etapas y el fitness combina sus puntajes (0 a 1, chocar resta). " +
-                     "Cada 10 generaciones los 5 mejores corren una batería fija de validación, siempre la misma; " +
-                     "solo se guarda brain-seed<semilla>.json cuando mejora la validación.");
+                BrainField("Cerebro semilla", () => GameSession.CurriculumSeedFile, file => GameSession.CurriculumSeedFile = file,
+                           automaticLabel: "Ninguno (pesos al azar)");
+                Note("Red 12 → 16 → 2: un cerebro semilla más chico se agranda sin cambiar cómo maneja. Cada generación " +
+                     "tiene 5 etapas y el fitness combina sus puntajes (0 a 1, chocar resta); en la persecución y el duelo " +
+                     "el compañero es un cerebro congelado de Resources/Brains o un campeón anterior. Cada 10 generaciones " +
+                     "los 5 mejores corren una batería fija de validación, siempre la misma; solo se guarda " +
+                     "brain-seed<semilla>.json cuando mejora la validación.");
                 break;
 
             case GameMode.Exam:
                 BrainField("Cerebro", () => GameSession.ExamBrainFile, file => GameSession.ExamBrainFile = file,
                            automaticLabel: "Todos los cerebros");
-                Note("Cada cerebro corre una vez los 3 anillos, los 3 recorridos de puntos y la exploración de la " +
-                     "validación del currículo, siempre los mismos. El boletín sale en pantalla y en el log, y el " +
-                     "puntaje por escenario queda guardado en el archivo del cerebro.");
+                Note("Cada cerebro corre una vez la validación del currículo, siempre la misma: 3 anillos, 3 recorridos " +
+                     "de puntos, la exploración, 3 persecuciones y un duelo contra cada rival congelado. El boletín " +
+                     "sale en pantalla y en el log, y el puntaje por escenario queda guardado en el archivo del cerebro.");
                 break;
 
             case GameMode.TrainChase:

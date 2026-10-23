@@ -29,7 +29,8 @@ public class CarAgent : MonoBehaviour, IInputSource, IPilotedCar
     public bool Active => Alive;
     public Outcome Result { get; private set; }
     public ITrainingTask Task { get; private set; }
-    // Drives a fixed brain for others to train against (the runner of a chase): not part of the population. It never
+    // Drives a fixed brain for others to train against (the runner of a chase, the rival of a duel): not part of the
+    // population. It never
     // drops out: identical runners crashing on the same course ended the chase for every chaser at once, in about
     // 70 % of the courses. Set it before Setup.
     public bool IsRunner { get; set; }
@@ -133,10 +134,11 @@ public class CarAgent : MonoBehaviour, IInputSource, IPilotedCar
         if (Task.Advance(transform.position))
             stallTime = 0;
         stallTime += deltaTime;
-        if (stallTime > StallTimeout && IsRunner && Task is CheckpointTask stuck)
+        if (stallTime > StallTimeout && IsRunner)
         {
-            // Stuck against something or circling a checkpoint: let it head for the next one.
-            stuck.Skip();
+            // Stuck against something or circling a checkpoint: let it head for the next one. A rival hunting an
+            // agent just keeps hunting.
+            (Task as CheckpointTask)?.Skip();
             stallTime = 0;
         }
         else if (stallTime > StallTimeout)
