@@ -153,5 +153,27 @@ namespace Assets.Tests.EditMode
             Assert.AreEqual(9f, network.Bias(1, 0));
             Assert.Throws<ArgumentOutOfRangeException>(() => network.Weight(2, 0, 0));
         }
+    
+
+        [Test]
+        public void Widen_KeepsTheOutputsOfTheNarrowNetwork()
+        {
+            var random = new Random(7);
+            var narrow = new NeuralNetwork(3, 2, 2);
+            var genome = Enumerable.Range(0, narrow.ParameterCount).Select(_ => (float)random.NextDouble() * 2 - 1).ToArray();
+            narrow.SetParameters(genome);
+            var wide = new NeuralNetwork(3, 5, 2);
+            wide.SetParameters(NeuralNetwork.Widen(narrow.Layers, genome, wide.Layers));
+
+            var inputs = new[] { 0.3f, -0.7f, 0.9f };
+
+            CollectionAssert.AreEqual(narrow.Feedforward(inputs), wide.Feedforward(inputs));
+        }
+
+        [Test]
+        public void Widen_RejectsNarrowerLayers()
+        {
+            Assert.Throws<ArgumentException>(() => NeuralNetwork.Widen(new[] { 3, 4, 2 }, new float[26], new[] { 3, 2, 2 }));
+        }
     }
 }

@@ -54,6 +54,34 @@ namespace Assets.Logic.AI
         }
 
         /// <summary>
+        /// Pasa un genoma de la red <paramref name="from"/> a una red <paramref name="to"/> con las mismas capas pero
+        /// igual o más neuronas en cada una. Las neuronas nuevas arrancan con todo en 0: su salida es tanh(0) = 0 y
+        /// nadie la escucha, así que la red ancha se comporta exactamente como la original y la evolución puede ir
+        /// usándolas. Si alguna capa de <paramref name="to"/> es más chica, lanza <see cref="ArgumentException"/>.
+        /// </summary>
+        public static float[] Widen(IReadOnlyList<int> from, float[] genome, IReadOnlyList<int> to)
+        {
+            if (from.Count != to.Count || from.Where((neurons, layer) => neurons > to[layer]).Any())
+                throw new ArgumentException($"Cannot widen [{string.Join(", ", from)}] into [{string.Join(", ", to)}]");
+            if (genome.Length != CountParameters(from))
+                throw new ArgumentException($"The genome must have {CountParameters(from)} genes", nameof(genome));
+
+            var wide = new float[CountParameters(to)];
+            int source = 0, target = 0;
+            for (int layer = 0; layer < from.Count - 1; layer++)
+            {
+                for (int neuron = 0; neuron < to[layer + 1]; neuron++)
+                {
+                    bool old = neuron < from[layer + 1];
+                    for (int input = 0; input < to[layer]; input++)
+                        wide[target++] = old && input < from[layer] ? genome[source++] : 0;
+                    wide[target++] = old ? genome[source++] : 0;
+                }
+            }
+            return wide;
+        }
+
+        /// <summary>
         /// Copia el genoma en los pesos y sesgos de la red. Si su longitud no es <see cref="ParameterCount"/>,
         /// lanza <see cref="ArgumentException"/>. La red no debe quedar enlazada al arreglo recibido.
         ///
