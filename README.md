@@ -3,6 +3,9 @@
 
 Pre-College study #6
 
+## IA (fork de FoxyYTs)
+Este fork agrega carros manejados por redes neuronales entrenadas con un algoritmo genético (neuroevolución): entrenamientos por circuito, puntos al azar, exploración, persecución, versus y un currículo que los combina, más un examen fijo para saber qué cerebro sirve en todos los escenarios. Ver [docs/IA.md](docs/IA.md).
+
 # About this study exercise
 This game was my sixth coding exercise, it was created so that I could understand about how to adapt a game from one engine to another.
 ## Previous stage
